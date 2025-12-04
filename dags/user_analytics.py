@@ -72,7 +72,7 @@ with DAG(
 
     movie_classifier = BashOperator(
         task_id="movie_classifier",
-        bash_command="python /opt/airflow/dags/scripts/spark/random_text_classification.py",
+        bash_command="/opt/spark/bin/spark-submit --packages org.apache.hadoop:hadoop-aws:3.3.2 /opt/airflow/dags/scripts/spark/random_text_classification.py",
     )
 
     get_movie_review_to_warehouse = PythonOperator(
