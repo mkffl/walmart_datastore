@@ -16,7 +16,8 @@ User root
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    default-jdk
+    default-jdk procps && \
+    rm -rf /var/lib/apt/lists/*
 
 # export JAVA_HOME='/usr/lib/jvm/java-17-openjdk-amd64'
 # export PATH=$PATH:$JAVA_HOME/bin
