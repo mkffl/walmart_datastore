@@ -67,7 +67,7 @@ if __name__ == "__main__":
         SparkSession.builder.appName("efficient-data-processing-spark")
         .config(
             "spark.jars.packages",
-            "io.delta:delta-core_2.12:2.3.0,org.apache.hadoop:hadoop-aws:3.3.2,org.postgresql:postgresql:42.7.3",
+            "org.apache.hadoop:hadoop-aws:3.3.2",
         )
         .config("spark.hadoop.fs.s3a.access.key", "minio")
         .config("spark.hadoop.fs.s3a.secret.key", "minio123")
