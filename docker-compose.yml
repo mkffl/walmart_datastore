@@ -6,11 +6,13 @@ x-airflow-common:
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
-    AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
     AIRFLOW__CORE__FERNET_KEY: ''
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
-    AIRFLOW__API__AUTH_BACKEND: 'airflow.api.auth.backend.basic_auth'
+    AIRFLOW__CORE__AUTH_MANAGER: 'airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager'
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://webserver:8080/execution/'
+    AIRFLOW__API_AUTH__JWT_SECRET: 'shared-jwt-secret-for-airflow-3-upgrade'
     AIRFLOW_CONN_POSTGRES_DEFAULT: postgres://airflow:airflow@postgres:5432/airflow
     JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     SPARK_HOME: /opt/spark
@@ -49,7 +51,7 @@ services:
   airflow-webserver:
     <<: *airflow-common
     container_name: webserver
-    command: webserver
+    command: api-server
     ports:
       - 8080:8080
     healthcheck:
@@ -58,7 +60,7 @@ services:
           "CMD",
           "curl",
           "--fail",
-          "http://localhost:8080/health"
+          "http://localhost:8080/api/v2/monitor/health"
         ]
       interval: 10s
       timeout: 10s
@@ -78,6 +80,12 @@ services:
       interval: 10s
       timeout: 10s
       retries: 5
+    restart: always
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    container_name: dag-processor
+    command: dag-processor
     restart: always
 
   airflow-init:
